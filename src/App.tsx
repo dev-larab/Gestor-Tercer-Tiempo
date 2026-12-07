@@ -18,7 +18,6 @@ import {
   saveStoredEvents, 
   loadStoredLogs, 
   saveStoredLogs,
-  resetAllDataToDefault,
   loadStoredUsers,
   saveStoredUsers,
   loadCurrentUser,
@@ -705,21 +704,6 @@ export default function App() {
     showToast('Registro de cierre eliminado');
   }, [showToast]);
 
-  // Reset data to defaults (Admin restricted)
-  const handleResetData = useCallback(() => {
-    if (currentUser?.role !== 'admin') {
-      showToast('Acceso denegado: solo el administrador puede reiniciar los datos');
-      return;
-    }
-    resetAllDataToDefault();
-    setProducts(loadStoredProducts());
-    setSuppliers(loadStoredSuppliers());
-    setEvents(loadStoredEvents());
-    setLogs(loadStoredLogs());
-    setClosures(loadStoredClosures());
-    showToast('Datos de La Única Rugby Taldea restablecidos correctamente');
-  }, [currentUser, showToast]);
-
   // If user is not authenticated, show Login View
   if (!currentUser) {
     return (
@@ -744,7 +728,6 @@ export default function App() {
           onToggleSidebarCollapse={handleToggleSidebar}
           isSidebarCollapsed={isSidebarCollapsed}
           onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
-          onResetData={handleResetData}
           currentUser={currentUser}
           onLogout={handleLogout}
           onOpenUserModal={() => setIsUserModalOpen(true)}

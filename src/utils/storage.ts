@@ -285,8 +285,3 @@ export function saveStoredClosures(closures: ShiftClosure[]): void {
     console.error('Error saving closures to localStorage', e);
   }
 }
-
-export function resetAllDataToDefault(): void {
-  localStorage.removeItem(STORAGE_KEYS.LOGS);
-  localStorage.removeItem(STORAGE_KEYS.CLOSURES);
-}

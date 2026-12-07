@@ -1,7 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { 
-  RotateCcw, 
-  Info,
   Menu,
   LogOut,
   Users,
@@ -21,7 +19,6 @@ interface HeaderProps {
   onToggleSidebarCollapse: () => void;
   isSidebarCollapsed: boolean;
   onOpenMobileSidebar: () => void;
-  onResetData: () => void;
   currentUser: User;
   onLogout: () => void;
   onOpenUserModal: () => void;
@@ -33,14 +30,12 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleSidebarCollapse,
   isSidebarCollapsed,
   onOpenMobileSidebar,
-  onResetData,
   currentUser,
   onLogout,
   onOpenUserModal,
   theme,
   onToggleTheme
 }) => {
-  const [showConfirmReset, setShowConfirmReset] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
@@ -161,68 +156,6 @@ export const Header: React.FC<HeaderProps> = ({
                 </>
               )}
             </button>
-
-            {/* Reset / Backup Dropdown button (Admin only action) */}
-            <div className="relative">
-              <button
-                id="btn-header-reset"
-                onClick={() => setShowConfirmReset(!showConfirmReset)}
-                className="p-2 text-zinc-400 hover:text-emerald-400 hover:bg-emerald-950/40 rounded-xl transition-colors border border-transparent hover:border-emerald-800/40"
-                title="Reiniciar datos de muestra"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-
-              {showConfirmReset && (
-                <div className="absolute right-0 mt-2 w-72 bg-[#141c18] border border-emerald-900/60 rounded-xl p-3.5 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
-                  {isAdmin ? (
-                    <>
-                      <div className="flex items-start gap-2 text-xs text-zinc-300 mb-3">
-                        <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                        <span>¿Restablecer el inventario y calendario a los datos originales del club?</span>
-                      </div>
-                      <div className="flex justify-end gap-2">
-                        <button
-                          onClick={() => setShowConfirmReset(false)}
-                          className="px-2.5 py-1 text-xs text-zinc-400 hover:text-white rounded bg-zinc-800"
-                        >
-                          Cancelar
-                        </button>
-                        <button
-                          onClick={() => {
-                            onResetData();
-                            setShowConfirmReset(false);
-                          }}
-                          className="px-2.5 py-1 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 rounded"
-                        >
-                          Restablecer
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <div>
-                      <div className="flex items-start gap-2 text-xs text-zinc-300 mb-2">
-                        <Shield className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-semibold text-amber-300">Función restringida</p>
-                          <p className="text-zinc-400 text-[11px] mt-0.5">
-                            Solo el usuario Administrador (<span className="text-white font-mono">admin</span>) puede reiniciar los datos del club.
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex justify-end pt-1">
-                        <button
-                          onClick={() => setShowConfirmReset(false)}
-                          className="px-2.5 py-1 text-xs text-zinc-300 hover:text-white rounded bg-zinc-800"
-                        >
-                          Entendido
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
 
             {/* User Session Dropdown */}
             <div className="relative" ref={userMenuRef}>
