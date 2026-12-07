@@ -1,5 +1,5 @@
 import { Product, Supplier, RugbyEvent, StockLog, User, ShiftClosure } from '../types';
-import { INITIAL_PRODUCTS, INITIAL_SUPPLIERS, INITIAL_EVENTS, INITIAL_USERS } from '../data/initialData';
+import { INITIAL_PRODUCTS, INITIAL_USERS } from '../data/initialData';
 
 const STORAGE_KEYS = {
   PRODUCTS: 'lurt_inventory_products',
@@ -142,11 +142,11 @@ export function loadStoredSuppliers(): Supplier[] {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed;
     }
-    saveStoredSuppliers(INITIAL_SUPPLIERS);
   } catch (e) {
     console.error('Error loading suppliers from localStorage', e);
   }
-  return INITIAL_SUPPLIERS;
+  // Suppliers live in Firestore; the local copy is only a cache (never re-add built-in samples)
+  return [];
 }
 
 export function saveStoredSuppliers(suppliers: Supplier[]): void {
@@ -288,7 +288,6 @@ export function saveStoredClosures(closures: ShiftClosure[]): void {
 
 export function resetAllDataToDefault(): void {
   localStorage.removeItem(STORAGE_KEYS.PRODUCTS);
-  localStorage.removeItem(STORAGE_KEYS.SUPPLIERS);
   localStorage.removeItem(STORAGE_KEYS.LOGS);
   localStorage.removeItem(STORAGE_KEYS.CLOSURES);
 }

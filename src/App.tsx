@@ -202,7 +202,7 @@ export default function App() {
     });
 
     const unsubSuppliers = subscribeToSuppliers((cloudSups) => {
-      if (cloudSups && cloudSups.length > 0) {
+      if (cloudSups) {
         setSuppliers(cloudSups);
         saveStoredSuppliers(cloudSups);
       }
@@ -543,8 +543,11 @@ export default function App() {
     setSuppliers((prev) => {
       const updated = [newSup, ...prev];
       saveStoredSuppliers(updated);
-      saveSupplierToFirestore(newSup).catch(console.error);
       return updated;
+    });
+    saveSupplierToFirestore(newSup).catch((err) => {
+      console.error(err);
+      showToast('No se pudo guardar el proveedor en la nube. Revisa la conexión.');
     });
     showToast(`Proveedor "${newSup.name}" registrado`);
   }, [showToast]);
@@ -553,8 +556,11 @@ export default function App() {
     setSuppliers((prev) => {
       const updated = prev.map((s) => (s.id === supplier.id ? supplier : s));
       saveStoredSuppliers(updated);
-      saveSupplierToFirestore(supplier).catch(console.error);
       return updated;
+    });
+    saveSupplierToFirestore(supplier).catch((err) => {
+      console.error(err);
+      showToast('No se pudo guardar el proveedor en la nube. Revisa la conexión.');
     });
     showToast(`Proveedor "${supplier.name}" actualizado`);
   }, [showToast]);
@@ -563,8 +569,11 @@ export default function App() {
     setSuppliers((prev) => {
       const updated = prev.filter((s) => s.id !== supplierId);
       saveStoredSuppliers(updated);
-      deleteSupplierFromFirestore(supplierId).catch(console.error);
       return updated;
+    });
+    deleteSupplierFromFirestore(supplierId).catch((err) => {
+      console.error(err);
+      showToast('No se pudo eliminar el proveedor en la nube. Revisa la conexión e inténtalo de nuevo.');
     });
     showToast('Proveedor eliminado');
   }, [showToast]);

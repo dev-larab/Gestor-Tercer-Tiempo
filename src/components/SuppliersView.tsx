@@ -246,6 +246,17 @@ export const SuppliersView: React.FC<SuppliersViewProps> = ({
           );
         })}
       </div>
+
+      {/* Supplier Form Modal (add / edit) */}
+      <SupplierModal
+        isOpen={isModalOpen}
+        onClose={() => {
+          setIsModalOpen(false);
+          setEditingSupplier(null);
+        }}
+        onSave={handleSaveModal}
+        initialSupplier={editingSupplier}
+      />
     </div>
   );
 };
