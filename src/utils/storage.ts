@@ -158,26 +158,18 @@ export function saveStoredSuppliers(suppliers: Supplier[]): void {
 }
 
 export function loadStoredEvents(): RugbyEvent[] {
+  // Matches live in Firestore and are managed by administrators. The local copy is only a cache:
+  // never re-add built-in sample matches here, or deleted matches would come back on every login.
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.EVENTS);
     if (raw !== null) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        const existingIds = new Set(parsed.map((e: RugbyEvent) => e.id));
-        const missing = INITIAL_EVENTS.filter((e) => !existingIds.has(e.id));
-        if (missing.length > 0) {
-          const merged = [...parsed, ...missing];
-          saveStoredEvents(merged);
-          return merged;
-        }
-        return parsed;
-      }
+      if (Array.isArray(parsed)) return parsed;
     }
-    saveStoredEvents(INITIAL_EVENTS);
   } catch (e) {
     console.error('Error loading events from localStorage', e);
   }
-  return INITIAL_EVENTS;
+  return [];
 }
 
 export function saveStoredEvents(events: RugbyEvent[]): void {
@@ -297,7 +289,6 @@ export function saveStoredClosures(closures: ShiftClosure[]): void {
 export function resetAllDataToDefault(): void {
   localStorage.removeItem(STORAGE_KEYS.PRODUCTS);
   localStorage.removeItem(STORAGE_KEYS.SUPPLIERS);
-  localStorage.removeItem(STORAGE_KEYS.EVENTS);
   localStorage.removeItem(STORAGE_KEYS.LOGS);
   localStorage.removeItem(STORAGE_KEYS.CLOSURES);
 }

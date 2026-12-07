@@ -209,7 +209,7 @@ export default function App() {
     });
 
     const unsubEvents = subscribeToEvents((cloudEvents) => {
-      if (cloudEvents && cloudEvents.length > 0) {
+      if (cloudEvents) {
         setEvents(cloudEvents);
         saveStoredEvents(cloudEvents);
       }
@@ -578,8 +578,11 @@ export default function App() {
     setEvents((prev) => {
       const updated = [newEvt, ...prev];
       saveStoredEvents(updated);
-      saveEventToFirestore(newEvt).catch(console.error);
       return updated;
+    });
+    saveEventToFirestore(newEvt).catch((err) => {
+      console.error(err);
+      showToast('No se pudo guardar el partido en la nube. Revisa la conexión.');
     });
     showToast(`Partido "${newEvt.title}" programado en calendario`);
   }, [showToast]);
@@ -588,8 +591,11 @@ export default function App() {
     setEvents((prev) => {
       const updated = prev.map((e) => (e.id === event.id ? event : e));
       saveStoredEvents(updated);
-      saveEventToFirestore(event).catch(console.error);
       return updated;
+    });
+    saveEventToFirestore(event).catch((err) => {
+      console.error(err);
+      showToast('No se pudo guardar el evento en la nube. Revisa la conexión.');
     });
     if (!silent) {
       showToast(`Evento "${event.title}" actualizado`);
@@ -600,8 +606,11 @@ export default function App() {
     setEvents((prev) => {
       const updated = prev.filter((e) => e.id !== eventId);
       saveStoredEvents(updated);
-      deleteEventFromFirestore(eventId).catch(console.error);
       return updated;
+    });
+    deleteEventFromFirestore(eventId).catch((err) => {
+      console.error(err);
+      showToast('No se pudo eliminar el evento en la nube. Revisa la conexión e inténtalo de nuevo.');
     });
     showToast('Evento eliminado');
   }, [showToast]);

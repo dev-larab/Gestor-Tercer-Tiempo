@@ -10,7 +10,7 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { Product, Supplier, RugbyEvent, StockLog, User, ShiftClosure } from '../types';
-import { INITIAL_PRODUCTS, INITIAL_SUPPLIERS, INITIAL_EVENTS, INITIAL_USERS } from '../data/initialData';
+import { INITIAL_PRODUCTS, INITIAL_SUPPLIERS, INITIAL_USERS } from '../data/initialData';
 
 export const COLLECTIONS = {
   PRODUCTS: 'products',
@@ -59,32 +59,8 @@ export async function seedInitialFirestoreData(): Promise<void> {
       await batch.commit();
     }
 
-    const eventsSnap = await getDocs(collection(db, COLLECTIONS.EVENTS));
-    if (eventsSnap.empty) {
-      console.log('Seeding initial events to Firestore...');
-      const batch = writeBatch(db);
-      for (const ev of INITIAL_EVENTS) {
-        const ref = doc(db, COLLECTIONS.EVENTS, ev.id);
-        batch.set(ref, sanitizePayload(ev));
-      }
-      await batch.commit();
-    } else {
-      // Ensure current weekend matches exist so filter can be tested immediately
-      try {
-        const snapEvt5 = await getDoc(doc(db, COLLECTIONS.EVENTS, 'evt-5'));
-        if (!snapEvt5.exists()) {
-          const ev5 = INITIAL_EVENTS.find(e => e.id === 'evt-5');
-          if (ev5) await setDoc(doc(db, COLLECTIONS.EVENTS, ev5.id), sanitizePayload(ev5));
-        }
-        const snapEvt6 = await getDoc(doc(db, COLLECTIONS.EVENTS, 'evt-6'));
-        if (!snapEvt6.exists()) {
-          const ev6 = INITIAL_EVENTS.find(e => e.id === 'evt-6');
-          if (ev6) await setDoc(doc(db, COLLECTIONS.EVENTS, ev6.id), sanitizePayload(ev6));
-        }
-      } catch (err) {
-        console.warn('Could not check or seed weekend matches:', err);
-      }
-    }
+    // Matches are intentionally NOT seeded: they are created and deleted by administrators, and
+    // re-seeding here would bring deleted matches back every time the app starts.
 
     const usersSnap = await getDocs(collection(db, COLLECTIONS.USERS));
     if (usersSnap.empty) {
@@ -148,6 +124,8 @@ export function subscribeToEvents(onData: (events: RugbyEvent[]) => void): () =>
       snapshot.forEach((d) => {
         items.push({ id: d.id, ...d.data() } as RugbyEvent);
       });
+      // An empty snapshot served from the local cache (e.g. offline start) says nothing about the server
+      if (snapshot.empty && snapshot.metadata.fromCache) return;
       // Sort by date ascending
       items.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       onData(items);
