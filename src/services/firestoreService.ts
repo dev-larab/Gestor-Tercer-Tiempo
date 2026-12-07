@@ -10,7 +10,7 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { Product, Supplier, RugbyEvent, StockLog, User, ShiftClosure } from '../types';
-import { INITIAL_PRODUCTS, INITIAL_USERS } from '../data/initialData';
+import { INITIAL_USERS } from '../data/initialData';
 
 export const COLLECTIONS = {
   PRODUCTS: 'products',
@@ -37,16 +37,8 @@ function sanitizePayload<T extends Record<string, any>>(obj: T): T {
 // ==========================================
 export async function seedInitialFirestoreData(): Promise<void> {
   try {
-    const productsSnap = await getDocs(collection(db, COLLECTIONS.PRODUCTS));
-    if (productsSnap.empty) {
-      console.log('Seeding initial products to Firestore...');
-      const batch = writeBatch(db);
-      for (const prod of INITIAL_PRODUCTS) {
-        const ref = doc(db, COLLECTIONS.PRODUCTS, prod.id);
-        batch.set(ref, sanitizePayload(prod));
-      }
-      await batch.commit();
-    }
+    // Products are intentionally NOT seeded: administrators manage them, and re-seeding here
+    // would bring deleted products back every time the app starts.
 
     // Suppliers are intentionally NOT seeded: administrators manage them, and re-seeding here
     // would bring deleted suppliers back every time the app starts.
@@ -82,6 +74,8 @@ export function subscribeToProducts(onData: (products: Product[]) => void): () =
       snapshot.forEach((d) => {
         items.push({ id: d.id, ...d.data() } as Product);
       });
+      // An empty snapshot served from the local cache (e.g. offline start) says nothing about the server
+      if (snapshot.empty && snapshot.metadata.fromCache) return;
       onData(items);
     },
     (error) => {

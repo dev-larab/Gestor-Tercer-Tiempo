@@ -195,7 +195,7 @@ export default function App() {
     });
 
     const unsubProducts = subscribeToProducts((cloudProds) => {
-      if (cloudProds && cloudProds.length > 0) {
+      if (cloudProds) {
         setProducts(cloudProds);
         saveStoredProducts(cloudProds);
       }
@@ -471,8 +471,11 @@ export default function App() {
     setProducts((prev) => {
       const updated = [newProd, ...prev];
       saveStoredProducts(updated);
-      saveProductToFirestore(newProd).catch(console.error);
       return updated;
+    });
+    saveProductToFirestore(newProd).catch((err) => {
+      console.error(err);
+      showToast('No se pudo guardar el artículo en la nube. Revisa la conexión.');
     });
 
     const newLog: StockLog = {
@@ -498,8 +501,11 @@ export default function App() {
     setProducts((prev) => {
       const updated = prev.map((p) => (p.id === product.id ? product : p));
       saveStoredProducts(updated);
-      saveProductToFirestore(product).catch(console.error);
       return updated;
+    });
+    saveProductToFirestore(product).catch((err) => {
+      console.error(err);
+      showToast('No se pudo guardar el artículo en la nube. Revisa la conexión.');
     });
     showToast(`Artículo "${product.name}" actualizado`);
   }, [showToast]);
@@ -509,8 +515,11 @@ export default function App() {
     setProducts((prev) => {
       const updated = prev.filter((p) => p.id !== productId);
       saveStoredProducts(updated);
-      deleteProductFromFirestore(productId).catch(console.error);
       return updated;
+    });
+    deleteProductFromFirestore(productId).catch((err) => {
+      console.error(err);
+      showToast('No se pudo eliminar el artículo en la nube. Revisa la conexión e inténtalo de nuevo.');
     });
 
     if (prodToDelete) {
